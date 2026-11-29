@@ -1,0 +1,13 @@
+Testbook Pro 14 Keyboard Replacement
+
+Source URL: https://example.org/guide/1002
+
+Device category: Testbook Pro 14
+
+Difficulty: Difficult
+
+Tools needed: Phillips #0 Screwdriver, Spudger, Tweezers, Heat Gun, Opening Picks, Prying Tool, Torx T5 Screwdriver
+
+Step 1: Remove the bottom case.
+
+Step 2: Remove the logic board to reach the keyboard rivets.

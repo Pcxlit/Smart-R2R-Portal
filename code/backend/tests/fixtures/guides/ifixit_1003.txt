@@ -1,0 +1,13 @@
+Otherbook 13 Fan Replacement
+
+Source URL: https://example.org/guide/1003
+
+Device category: Otherbook 13
+
+Difficulty: Moderate
+
+Tools needed: Phillips #1 Screwdriver
+
+Step 1: Remove the bottom panel.
+
+Step 2: Unscrew and replace the fan, then apply fresh thermal paste.

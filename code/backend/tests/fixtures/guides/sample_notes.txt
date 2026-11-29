@@ -1,0 +1,2 @@
+Hand-written hinge notes
+A file without the iFixit header lines should still load.

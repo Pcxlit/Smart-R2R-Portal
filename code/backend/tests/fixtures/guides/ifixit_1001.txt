@@ -1,0 +1,15 @@
+Testbook Pro 14 Battery Replacement
+
+Source URL: https://example.org/guide/1001
+
+Device category: Testbook Pro 14
+
+Difficulty: Easy
+
+Tools needed: Phillips #0 Screwdriver, Spudger
+
+Step 1: Power off the laptop and unplug the charger.
+
+Step 2: Remove the ten screws on the bottom case.
+
+Step 3: Disconnect and lift out the battery.
