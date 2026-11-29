@@ -211,7 +211,7 @@ We haven't run a pilot with real users or shops, so these are targets, not resul
 
 ## Team
 
-| Name | Roll no. |
+| Name | Roll number |
 |------|----------|
 | Punya Chhabra | 1024030684 |
 | Arnav Gupta | 1024030780 |
