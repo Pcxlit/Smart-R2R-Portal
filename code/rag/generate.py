@@ -3,7 +3,6 @@ import os
 from rag.config import MAX_DISTANCE
 
 
-
 def has_api_key() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY"))
 
