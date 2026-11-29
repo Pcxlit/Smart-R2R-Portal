@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Smart R2R Portal (RepairFlow) — a right-to-repair portal for laptops: RAG repair assistant, verified shop directory, repair tracking and a sustainability dashboard. Course project UCS503P.">
+<title>Smart R2R Portal — Right-to-Repair Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <a href="#top" class="brand">
+    <span class="brand-mark">R2R</span>
+    <span class="brand-name">Smart R2R Portal</span>
+  </a>
+  <nav class="topnav" id="topnav">
+    <a href="#about" class="topnav-link">About</a>
+    <a href="#progress" class="topnav-link">Progress</a>
+    <a href="#demo" class="topnav-link">Demo</a>
+    <a href="#pipeline" class="topnav-link">Pipeline</a>
+    <a href="#stack" class="topnav-link">Stack</a>
+    <a href="#resources" class="topnav-link">Resources</a>
+    <a href="#team" class="topnav-link">Team</a>
+    <a href="https://github.com/Pcxlit/Smart-R2R-Portal" target="_blank" rel="noopener" class="topnav-link topnav-cta">GitHub</a>
+  </nav>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-text">
+      <p class="course-tag">Course project — UCS503P</p>
+      <h1>Right to repair,<br>made searchable.</h1>
+      <p class="hero-sub">
+        Smart R2R Portal helps device owners and repair shops navigate laptop repairs —
+        combining a retrieval-augmented repair assistant with a verified shop directory,
+        end-to-end repair tracking and a sustainability dashboard.
+      </p>
+      <div class="hero-actions">
+        <a href="#progress" class="btn btn-primary">See what's built</a>
+        <a href="https://github.com/Pcxlit/Smart-R2R-Portal" target="_blank" rel="noopener" class="btn btn-outline">View on GitHub</a>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <div class="hero-panel-inner">
+        <div class="status-strip">
+          <span class="status-strip-row"><i class="pulse pulse-live"></i>RAG assistant — done</span>
+          <span class="status-strip-row"><i class="pulse pulse-live"></i>Web app &amp; API — done</span>
+          <span class="status-strip-row"><i class="pulse pulse-live"></i>CI — passing</span>
+        </div>
+        <svg class="device-diagram" id="deviceDiagram" viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="screenClip">
+              <rect x="126" y="66" width="116" height="71" rx="3"/>
+            </clipPath>
+          </defs>
+
+          <g class="laptop-group">
+            <rect x="114" y="54" width="140" height="95" rx="6" fill="#0A0C09" stroke="rgba(198,241,53,0.3)" stroke-width="1.5"/>
+            <rect x="126" y="66" width="116" height="71" rx="3" fill="#14170F"/>
+            <rect class="scan-line" x="126" y="66" width="116" height="3" fill="#C6F135" clip-path="url(#screenClip)"/>
+            <polygon points="89,150 279,150 294,180 74,180" fill="#0A0C09" stroke="rgba(198,241,53,0.3)" stroke-width="1.5"/>
+            <rect x="114" y="156" width="140" height="14" rx="2" fill="rgba(198,241,53,0.1)"/>
+          </g>
+
+          <g class="callout">
+            <line x1="144" y1="54" x2="58" y2="24" stroke="#C6F135" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.55"/>
+            <circle cx="144" cy="54" r="4" fill="#C6F135"/>
+            <rect x="10" y="8" width="96" height="28" rx="3" fill="#0A0C09" stroke="rgba(198,241,53,0.5)" stroke-width="1.2"/>
+            <text x="58" y="26" text-anchor="middle" fill="#EDEFE4" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">hinge.md</text>
+          </g>
+
+          <g class="callout">
+            <line x1="224" y1="174" x2="296" y2="224" stroke="#C6F135" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.55"/>
+            <circle cx="224" cy="174" r="4" fill="#C6F135"/>
+            <rect x="249" y="209" width="98" height="28" rx="3" fill="#0A0C09" stroke="rgba(198,241,53,0.5)" stroke-width="1.2"/>
+            <text x="298" y="227" text-anchor="middle" fill="#EDEFE4" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">battery.md</text>
+          </g>
+
+          <g class="callout">
+            <line x1="184" y1="170" x2="184" y2="242" stroke="#C6F135" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.55"/>
+            <circle cx="184" cy="170" r="4" fill="#C6F135"/>
+            <rect x="130" y="242" width="108" height="28" rx="3" fill="#0A0C09" stroke="rgba(198,241,53,0.5)" stroke-width="1.2"/>
+            <text x="184" y="260" text-anchor="middle" fill="#EDEFE4" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="500">keyboard.md</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section" id="about">
+    <div class="section-head">
+      <h2>What Smart R2R Portal does</h2>
+      <p>
+        A working full-stack prototype of the platform proposed for this course project.
+        All shops, users and repairs in the demo data are made up —
+        see <a href="#progress">Progress</a> for what is included.
+      </p>
+    </div>
+    <div class="split-list">
+      <div class="split-list-item fade-in">
+        <h3>RAG repair assistant</h3>
+        <p>Describe a laptop problem in plain words and get an answer written from real repair guides, with the guides it used listed.</p>
+      </div>
+      <div class="split-list-item fade-in">
+        <h3>Reparability profiles</h3>
+        <p>Each device is scored out of 10 from guide documentation, ease of repair, tools needed and parts in stock.</p>
+      </div>
+      <div class="split-list-item fade-in">
+        <h3>Verified repair directory</h3>
+        <p>Independent shops register with documents and are listed only after an admin verifies them. Owners sort by rating, distance or price.</p>
+      </div>
+      <div class="split-list-item fade-in">
+        <h3>Repair request &amp; tracking</h3>
+        <p>Submit a request, get a tracking ID and follow the status from drop-off to pickup. Stale requests are flagged and owners can review the shop afterwards.</p>
+      </div>
+      <div class="split-list-item fade-in">
+        <h3>Shop parts inventory</h3>
+        <p>Shops list the parts they stock one by one or by CSV upload, and in-app notifications tell everyone when a request changes.</p>
+      </div>
+      <div class="split-list-item fade-in">
+        <h3>Sustainability dashboard</h3>
+        <p>Repairs completed and estimated e-waste diverted, broken down by month and by fault type.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROGRESS (TERMINAL LOG) ============ -->
+  <section class="section section-dark" id="progress">
+    <div class="section-head">
+      <h2>What's built so far</h2>
+      <p>An honest status check, not a feature list. This is what exists in the repo today.</p>
+    </div>
+    <div class="log">
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>RAG retrieval pipeline</strong> — ingestion of <code>.txt</code> and <code>.pdf</code> guides, chunking, local embedding (<code>all-MiniLM-L6-v2</code>) and ChromaDB retrieval. A distance threshold drops chunks that are not relevant to the question.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Answer generation</strong> — Gemini writes the answer from the retrieved chunks and the answer lists the guides it came from. Without an API key the assistant falls back to showing the best guide excerpts.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Guide corpus</strong> — 129 laptop repair guides in <code>data/raw</code>, collected from iFixit plus generic hinge and battery guides, covering batteries, screens, keyboards, fans, SSDs, RAM and more.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Backend API</strong> — FastAPI and SQLAlchemy with JWT login for owners, shop staff and admins. SQLite by default, PostgreSQL through <code>DATABASE_URL</code>.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Web app</strong> — React 18 and Vite front end with pages for the assistant, guide catalog, shop directory, repair tracking, shop console, admin and impact dashboard.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Shops, requests &amp; parts</strong> — admin shop verification, nine defined request states with a stale flag, cancel and review, shop parts inventory with CSV upload, and notifications.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Sustainability dashboard</strong> — repairs completed and e-waste diverted (an assumed 2 kg per laptop, configurable), by month and fault category.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>CI/CD &amp; deployment</strong> — GitHub Actions runs <code>ruff</code> and <code>pytest</code> on the RAG module and the backend and builds the front end on every push. Docker Compose and a staging deploy script start the whole app.</span>
+      </div>
+      <div class="log-line fade-in">
+        <span class="log-code log-code-done">[done]</span>
+        <span class="log-msg"><strong>Documentation</strong> — proposal, prototype report, UML and data diagrams, test cases, Gantt chart and weekly journals — all linked under <a href="#resources">Resources</a>.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEMO ============ -->
+  <section class="section" id="demo">
+    <div class="section-head">
+      <h2>Assistant demo <span class="soon-pill">Sample output</span></h2>
+      <p>
+        Type a laptop issue below to see the answer the assistant writes
+        and the sources it pulls back.
+      </p>
+    </div>
+
+    <div class="demo-card">
+      <form id="demoForm" autocomplete="off" class="demo-form">
+        <span class="demo-prompt">&gt;</span>
+        <input id="demoInput" type="text" placeholder="e.g. hinge is loose, or battery is swollen…">
+        <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+      </form>
+      <div class="demo-chip-row">
+        <button type="button" class="demo-chip" data-demo="hinge is loose and creaking">Loose, creaking hinge</button>
+        <button type="button" class="demo-chip" data-demo="battery drains fast and feels swollen">Battery drains fast / swollen</button>
+        <button type="button" class="demo-chip" data-demo="fan is loud and the laptop gets very hot">Loud fan / overheating</button>
+      </div>
+      <div id="demoOutput" class="demo-output"></div>
+      <p class="demo-note">Answers, sources and latency shown are saved example outputs. This page is static, so it cannot run new queries live. Run the web app to ask the real assistant.</p>
+    </div>
+  </section>
+
+  <!-- ============ RAG PIPELINE (HORIZONTAL STEPPER) ============ -->
+  <section class="section section-dark" id="pipeline">
+    <div class="section-head">
+      <h2>How the RAG pipeline works</h2>
+      <p>The RAG service behind the repair assistant, end to end.</p>
+    </div>
+
+    <div class="stepper">
+      <div class="stepper-track"></div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Ingest repair guides</h3>
+        <p>Load the guides in <code>data/raw</code> — 129 laptop repair documents in <code>.txt</code> or <code>.pdf</code> form.</p>
+      </div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Chunk &amp; embed</h3>
+        <p>Split into overlapping chunks and embed locally with <code>sentence-transformers</code> (<code>all-MiniLM-L6-v2</code>) — no external API key needed.</p>
+      </div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Store in ChromaDB</h3>
+        <p>Deterministic upsert IDs mean re-ingesting the same source never creates duplicate chunks.</p>
+      </div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Retrieve</h3>
+        <p>The question is matched against stored embeddings. Chunks that are too far from it are dropped, so off-topic questions get no guide.</p>
+      </div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Generate</h3>
+        <p>Gemini writes the answer from the retrieved chunks and lists which guides it came from. Without a key, the best excerpts are shown.</p>
+      </div>
+      <div class="stepper-item fade-in">
+        <span class="stepper-dot"></span>
+        <h3>Log &amp; measure</h3>
+        <p>The backend logs every assistant query with its latency for the admin metrics and the Time-to-Answer target in the proposal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TECH STACK ============ -->
+  <section class="section" id="stack">
+    <div class="section-head">
+      <h2>What the project runs on</h2>
+      <p>Local-first tooling, chosen so the app and CI stay self-contained and reproducible.</p>
+    </div>
+    <div class="badge-row">
+      <span class="badge fade-in"><strong>React 18 + Vite</strong> — web front end</span>
+      <span class="badge fade-in"><strong>FastAPI</strong> — backend API and RAG service</span>
+      <span class="badge fade-in"><strong>SQLAlchemy</strong> — SQLite by default, PostgreSQL optional</span>
+      <span class="badge fade-in"><strong>ChromaDB</strong> — vector store for chunk embeddings</span>
+      <span class="badge fade-in"><strong>sentence-transformers</strong> — <code>all-MiniLM-L6-v2</code> for local embeddings</span>
+      <span class="badge fade-in"><strong>Gemini</strong> — <code>gemini-2.5-flash</code> writes the answers</span>
+      <span class="badge fade-in"><strong>Docker Compose</strong> — database, backend and front end</span>
+      <span class="badge fade-in"><strong>GitHub Actions</strong> — <code>ruff</code> lint + <code>pytest</code> on every push</span>
+    </div>
+  </section>
+
+  <!-- ============ RESOURCES (DOCS + DIAGRAMS MERGED) ============ -->
+  <section class="section section-dark" id="resources">
+    <div class="section-head">
+      <h2>Resources</h2>
+      <p>The proposal, prototype report and presentations, LaTeX sources, every system diagram, the test cases, the schedule, the code and the team journals.</p>
+    </div>
+    <div class="resource-grid">
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/project_proposal/Repair_Flow_Proposal.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Project proposal</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/project_proposal/RepairFlow_Project_Proposal_.tex" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">tex</span>
+        <span class="resource-name">Proposal LaTeX source</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/project_proposal/Repairflow_Proposal_Presentation.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Proposal presentation</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/Prototype/RepairFlow_Prototype_Report.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Prototype report</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/Prototype/RepairFlow_Prototype_PPT.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Prototype presentation</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/Prototype/Repair_flow_Prototype.tex" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">tex</span>
+        <span class="resource-name">Prototype LaTeX source</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_UseCase_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Use case diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_DFD_Diagrams_lvl_0,1,2.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">DFD — levels 0, 1, 2</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_ER_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">ER diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Activity_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Activity diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Class_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Class diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Sequence_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Sequence diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Collaboration_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Collaboration diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Deployment_Diagram.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Deployment diagram</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Test_Cases.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Test cases</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/blob/main/docs/RepairFlow_Gantt_Chart.pdf" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">pdf</span>
+        <span class="resource-name">Gantt chart</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/tree/main/code" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">dir</span>
+        <span class="resource-name">Source code</span>
+      </a>
+      <a href="https://github.com/Pcxlit/Smart-R2R-Portal/tree/main/journal" target="_blank" rel="noopener" class="resource fade-in">
+        <span class="resource-ext">dir</span>
+        <span class="resource-name">Weekly journals</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ TEAM ============ -->
+  <section class="section" id="team">
+    <div class="section-head">
+      <h2>Team</h2>
+    </div>
+    <div class="team-line">
+      <span class="team-entry fade-in"><strong>Punya Chhabra</strong> 1024030684</span>
+      <span class="team-sep">/</span>
+      <span class="team-entry fade-in"><strong>Arnav Gupta</strong> 1024030780</span>
+      <span class="team-sep">/</span>
+      <span class="team-entry fade-in"><strong>Kaushik Jindal</strong> 1024030431</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span class="footer-logo">Smart R2R Portal</span>
+  <p class="footer-text">A right-to-repair portal for laptops: RAG assistant, verified shops, repair tracking and impact dashboard.</p>
+  <div class="footer-links">
+    <a href="https://github.com/Pcxlit/Smart-R2R-Portal" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/Pcxlit/Smart-R2R-Portal/tree/main/docs" target="_blank" rel="noopener">Docs</a>
+    <a href="https://github.com/Pcxlit/Smart-R2R-Portal/tree/main/code" target="_blank" rel="noopener">Code</a>
+    <a href="https://github.com/Pcxlit/Smart-R2R-Portal/tree/main/.github/workflows" target="_blank" rel="noopener">CI Workflow</a>
+  </div>
+</footer>
+
+<script src="script.js?v=5"></script>
+</body>
+</html>
