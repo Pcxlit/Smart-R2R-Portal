@@ -11,3 +11,10 @@ uploads/
 .env
 .pytest_cache/
 
+
+
+node_modules/
+dist/
+
+
+
