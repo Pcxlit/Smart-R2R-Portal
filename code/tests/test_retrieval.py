@@ -1,8 +1,7 @@
-
 import pytest
 
-from rag.ingestion import load_and_chunk_documents, _split_into_chunks
 from rag.embed_store import build_store
+from rag.ingestion import _split_into_chunks, load_and_chunk_documents
 from rag.retrieve import retrieve
 
 

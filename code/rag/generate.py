@@ -1,4 +1,5 @@
 import os
+
 from rag.config import MAX_DISTANCE
 
 def has_api_key() -> bool:
@@ -47,7 +48,7 @@ def generate_answer(query, chunks, sources) -> str:
         )
         text = (response.text or "").strip()
         return text if text else extractive_answer(chunks, sources)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         # Rate limit, bad model name, network problem, etc.
         print(f"[generate] Gemini call failed, using retrieval-only: {e}")
         return extractive_answer(chunks, sources)

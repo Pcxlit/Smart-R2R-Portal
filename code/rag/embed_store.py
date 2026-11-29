@@ -36,7 +36,7 @@ def get_collection_cached():
     return get_collection()
 
 
-def build_store(raw_dir: str = None) -> int:
+def build_store(raw_dir: str | None = None) -> int:
     """Chunks all raw documents and upserts them into the vector store.
     Re-running updates existing chunks instead of duplicating them."""
     kwargs = {"raw_dir": raw_dir} if raw_dir else {}
