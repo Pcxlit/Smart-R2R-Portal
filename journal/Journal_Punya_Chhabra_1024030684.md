@@ -1,9 +1,12 @@
 # WEEKLY PROGRESS JOURNAL
 ### *Repair Flow – Right-to-Repair Assistant & Reparability Portal*
 
-**Name:** Punya Chhabra
-**Roll No:** 1024030684
+**Name:** Punya Chhabra 
+
+**Roll No:** 1024030684 
+
 **Course:** UCS503P (Software Engineering)
+
 **Team:** Punya Chhabra, Arnav Gupta, Kaushik Jindal
 
 ## Week 1 (Aug 3 - Aug 9): Project Ideation & Team Meetings
