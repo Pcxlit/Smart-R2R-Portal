@@ -1,0 +1,66 @@
+# Runs the whole app: PostgreSQL + backend + frontend.
+#   docker compose up -d --build
+#   open http://localhost:8080
+#
+# The RAG module usually runs on the machine that has the vector store.
+# Set RAG_URL to point at it, or start it here too with:
+#   docker compose --profile rag up -d --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repairflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-repairflow}
+      POSTGRES_DB: repairflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repairflow"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./code
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://repairflow:${DB_PASSWORD:-repairflow}@db:5432/repairflow
+      SECRET_KEY: ${SECRET_KEY:-please-change-this-secret-key-for-staging}
+      RAG_URL: ${RAG_URL:-http://rag:8000}
+      CORS_ORIGINS: http://localhost:8080
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@repairflow.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+    volumes:
+      - uploads:/app/backend/uploads
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./code/web
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  rag:
+    profiles: ["rag"]
+    build:
+      context: ./code
+      dockerfile: rag/Dockerfile
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ragstore:/app/data/chroma_store
+      - modelcache:/root/.cache
+    ports:
+      - "8000:8000"
+
+volumes:
+  pgdata:
+  uploads:
+  ragstore:
+  modelcache:
