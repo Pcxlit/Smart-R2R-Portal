@@ -1,0 +1,770 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[margin=2.4cm,top=2.6cm,bottom=2.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{rotating}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={RepairFlow: Right-to-Repair Assistant and Reparability Portal -- Final Evaluation Report},
+  pdfauthor={Punya Chhabra, Arnav Gupta, Kaushik Jindal}}
+
+\setlist{itemsep=1pt,topsep=3pt,parsep=1pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small}
+\sloppy
+
+% ---- headings, as in the template ----
+\titleformat{\chapter}[display]{\normalfont\large\bfseries}{\chaptertitlename\ \thechapter}{8pt}{\large}
+\titlespacing*{\chapter}{0pt}{-10pt}{12pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{0.9em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.9em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% ---- header / footer ----
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small RepairFlow -- Final Project Report}
+\fancyhead[R]{\small UCS503P}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\definecolor{blueBox}{RGB}{198,217,241}
+\definecolor{tealBox}{RGB}{198,235,235}
+\definecolor{greenBox}{RGB}{198,239,206}
+\definecolor{orangeBox}{RGB}{252,228,178}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+% test-case box
+\newenvironment{tcbox}[3]{\par\medskip\noindent
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{12.7cm}|}\hline
+\multicolumn{2}{|l|}{\cellcolor{gray!22}\textbf{#1\quad #2\quad (#3)}}\\\hline}{\end{tabular}\par}
+
+\begin{document}
+
+% ================= COVER =================
+\begin{titlepage}
+\centering
+\vspace*{0.2cm}
+{\large UCS503P -- Software Engineering (Project)\par}
+{\large Academic Year 2026--2027\par}
+\vspace{0.9cm}
+\includegraphics[width=3.4cm]{thapar_logo.png}
+\vspace{1.0cm}
+
+{\Huge\bfseries RepairFlow: Right-to-Repair\par}
+{\Huge\bfseries Assistant \& Reparability Portal\par}
+\vspace{0.7cm}
+{\Large Repair-Shop Discovery, Request Tracking, and a\par}
+{\Large RAG-Assisted Reparability Portal\par}
+\vspace{1.4cm}
+
+{\Large\bfseries Submitted by:\par}
+\vspace{0.5cm}
+\begin{tabular}{@{}ll@{\hspace{1.2em}}}
+\textbf{1024030684} & Punya Chhabra \\[0.25cm]
+\textbf{1024030780} & Arnav Gupta \\[0.25cm]
+\textbf{1024030431} & Kaushik Jindal \\
+\end{tabular}
+\vspace{0.9cm}
+
+{\Large B.E. Third Year, Computer Science \& Engineering\par}
+\vfill
+{\Large\bfseries Submitted to:\par}
+\vspace{0.3cm}
+{\Large\bfseries Dr. Jeelani Asif\par}
+\vspace{0.2cm}
+{\large Department of Computer Science and Engineering\par}
+\vspace{0.7cm}
+{\large\bfseries Final Evaluation Report\par}
+\vspace{0.7cm}
+{\large Computer Science and Engineering Department\par}
+{\large Thapar Institute of Engineering and Technology, Patiala\par}
+{\large November 2026\par}
+\end{titlepage}
+
+% ================= ABSTRACT =================
+\thispagestyle{empty}
+\vspace*{\fill}
+\begin{center}\textbf{\large Abstract}\end{center}
+\vspace{4pt}
+Repairing a laptop is harder than it should be: repair guides are scattered across the internet, a device handed to a shop disappears into a black box with no visible status or cost, and replacing the device often looks easier than repairing it, which adds to e-waste. \textbf{RepairFlow} is a web portal that puts the useful pieces in one place. An owner describes a fault in plain words and receives an answer generated from real repair guides with the sources listed, a 0--10 reparability score for the matched device, and a ranked list of verified nearby repair shops. The owner can then send a repair request, receive a tracking ID, follow the request through defined status stages, cancel before the repair starts and review the shop afterwards. Shops register with verification documents and appear publicly only after an administrator approves them; they manage jobs, costs and a spare-parts inventory. The system is a three-tier application: a React client, a FastAPI backend with SQLAlchemy (SQLite or PostgreSQL), and a separate Retrieval-Augmented Generation (RAG) service built on ChromaDB, sentence-transformer embeddings and Gemini. Role-based access separates owners, shop staff and administrators. This report documents the problem, requirements, design (including all UML diagrams, data-flow diagrams, the ER-based data model and the Gantt chart), implementation, the 15 executed test cases, results, limitations and future work.
+\vspace*{\fill}
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% ================= CHAPTER 1 =================
+\chapter{Introduction}
+\section{Background and Context}
+When a laptop develops a fault, the owner faces two disconnected problems at once: finding a repair shop that can be trusted with the job, and finding out, before committing, whether the fault is worth repairing at all. Repair guides are scattered around the internet, spare parts are hard to trace, and once a device is handed over there is usually no way to know what is happening to it. Replacing the device therefore often feels easier than repairing it, which feeds the growing e-waste problem: global e-waste reached 62 million tonnes in 2022 and only about 22\% of it was documented as properly collected and recycled~[1]. Right-to-repair legislation is pushing manufacturers towards repairable design, but legislation alone does not give an owner a fast way to act on it. RepairFlow tries to put guides, shops, request tracking and a little data on avoided e-waste into one portal.
+
+\section{Problem Statement}
+Device owners and independent repair shops lack a single, transparent platform to find repair guidance, judge how repairable a device is, discover verified shops and follow a repair from drop-off to pickup. Specifically: (i) there is no repair visibility once a device is dropped off; (ii) documentation and genuine parts are hard to source; (iii) without clear instructions an owner cannot attempt a self-repair; and (iv) slow and opaque repairs make replacement the default choice. RepairFlow addresses this with a RAG-assisted reparability portal, a verified-shop directory and an end-to-end request-tracking workflow.
+
+\section{Objectives}
+\begin{itemize}
+\item \textbf{Repair assistant:} answer a plain-language fault description from real repair guides, with the sources listed.
+\item \textbf{Reparability score:} give every device a 0--10 score with a visible breakdown.
+\item \textbf{Verified shop directory:} list only shops approved by an administrator, searchable and sortable by rating, distance and price.
+\item \textbf{End-to-end tracking:} let an owner submit a request, follow defined status stages and see when a status last changed.
+\item \textbf{Parts and documentation hub:} browse guides, search shop spare-part stock and manage inventory (single entries or CSV upload).
+\item \textbf{Sustainability dashboard:} show repairs completed and the e-waste they avoided.
+\item \textbf{Role-based access and measurability:} separate owner, shop-staff and administrator capabilities on the server, and compute the proposal's evaluation metrics from logs.
+\item \textbf{Deployable engineering stack:} automated tests and linting in CI, containers and a one-command staging deployment.
+\end{itemize}
+
+\section{Scope}
+The deliverable is a working full-stack prototype: a React web client, a FastAPI backend with a relational database, and a RAG service over a corpus of laptop repair guides. All shops, users and repairs in the demonstration are simulated, the guide library is small, notifications are in-app only, and no pilot with real users or shops was run.
+
+\section{Report Organisation}
+Chapter 2 reviews the background. Chapter 3 states the requirements. Chapter 4 describes the design and implementation. Chapter 5 is the dedicated section holding all UML diagrams, the data-flow and ER diagrams, the Gantt chart and the test cases. Chapter 6 presents results, evaluation and limitations, and Chapter 7 concludes with future work. Appendix A explains how to run the project.
+
+% ================= CHAPTER 2 =================
+\chapter{Background}
+\section{Existing Approaches}
+Owners currently rely on four routes: general-purpose repair-guide websites such as iFixit~[5], searching for a local shop and phoning it, asking a manufacturer-authorised service centre, or simply buying a replacement. Guide websites help self-repair but do not connect the owner to shops or to the status of a job. Shop discovery through maps and phone calls gives no verification, no upfront comparison of prices and no tracking. RepairFlow combines the three missing pieces---grounded guidance, verified shops and request tracking---in one portal.
+
+\section{Key Concepts Used}
+\begin{itemize}
+\item \textbf{Three-tier architecture:} separation of the client, application logic and data storage.
+\item \textbf{Retrieval-Augmented Generation (RAG):} relevant passages are retrieved from a document collection and given to a language model, which writes an answer grounded in them~[2]. This reduces made-up answers and lets the system cite its sources.
+\item \textbf{Sentence embeddings and vector search:} guide text is split into chunks and embedded with the \code{all-MiniLM-L6-v2} sentence-transformer~[3]; ChromaDB~[4] returns the chunks whose vectors are closest to the query.
+\item \textbf{Object--relational mapping:} SQLAlchemy maps Python classes to tables, so the data model is defined once in code and can run on SQLite or PostgreSQL.
+\item \textbf{Token-based authentication:} signed JSON Web Tokens~[6] carry the user id and role; passwords are stored as salted PBKDF2-SHA256 hashes~[7].
+\item \textbf{Great-circle distance:} the haversine formula gives the distance between two latitude/longitude pairs and is used to rank shops by distance.
+\item \textbf{Continuous integration:} every push runs linting, tests and builds automatically in GitHub Actions.
+\end{itemize}
+
+% ================= CHAPTER 3 =================
+\chapter{Requirements and Analysis}
+\section{Stakeholders}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{12.2cm}@{}}
+\toprule
+\textbf{Stakeholder} & \textbf{Interest and capabilities}\\\midrule
+Device owner & Describes a fault, reads the assistant's answer and the reparability score, browses guides and devices, compares verified shops, submits a repair request, tracks it by ID, cancels before repair starts, and reviews the shop.\\[2pt]
+Repair-shop staff & Registers the shop with verification documents, maintains services and prices, manages incoming jobs (status and cost), and keeps a spare-parts inventory, one by one or by CSV upload.\\[2pt]
+Platform administrator & Approves or rejects shop registrations, and views usage metrics and the log of assistant queries.\\
+\bottomrule
+\end{tabular}
+\caption{Stakeholders and their capabilities}
+\end{table}
+
+\section{Functional Requirements}
+\begin{enumerate}[label=\textbf{FR\arabic*} --,leftmargin=*,labelwidth=2.2em]
+\item Users shall register as an owner or as shop staff and log in; passwords shall be at least 8 characters and stored only as salted hashes.
+\item An owner shall describe a device or fault in free text and receive a RAG answer with cited guides, the matched device's reparability profile and matching verified shops; a blank query shall be rejected.
+\item When no guide is relevant to the query, the system shall show no guide rather than an unrelated one, and shall still offer verified shops.
+\item A shop shall register with at least one verification document; it shall start in the \code{pending} state.
+\item An administrator shall approve or reject each shop (with a note); only approved shops and their data shall appear in public listings, search results and parts search.
+\item The shop directory shall be filterable by city, fault, maximum price, minimum rating and distance, and sortable by rating, distance or price.
+\item An owner shall submit a repair request to a verified shop and receive a tracking ID of the form \code{RF-XXXXXX}.
+\item Shop staff shall move a request only along the allowed status transitions and record estimated and final cost; a shop shall only edit its own jobs.
+\item An owner shall track a request by ID, see its status history and ``last updated'' time (flagged stale after 48 hours), and cancel it before the repair starts.
+\item An owner shall be able to review a shop after a completed repair, which updates the shop's rating.
+\item Shop staff shall manage spare parts (add, edit, delete, CSV upload); anyone may search parts of verified shops and see sourcing links.
+\item The portal shall provide a documentation hub of guides and a device page with a 0--10 reparability score and its breakdown.
+\item The portal shall show a public impact dashboard: repairs completed and estimated e-waste avoided.
+\item Users shall receive in-app notifications when a request changes, and may mark them read.
+\item An administrator shall view evaluation metrics (time-to-answer, retrieval relevance, clarity, completion rate, uptime) computed from logs.
+\end{enumerate}
+
+\section{Non-Functional Requirements}
+\begin{itemize}
+\item \textbf{Security:} JWT-based authentication, hashed passwords, and server-side role and ownership checks on every protected endpoint.
+\item \textbf{Performance:} the proposal's target is a median time-to-answer (TTA) of at most 3 seconds for an assistant query.
+\item \textbf{Usability:} a responsive browser interface usable on low-to-mid range devices without installation.
+\item \textbf{Reliability:} uptime of at least 99\% during business hours, measured with a once-a-minute heartbeat.
+\item \textbf{Maintainability:} layered backend (routers, services, models), linted with \code{ruff} and covered by \code{pytest}.
+\item \textbf{Portability:} the whole stack starts with Docker Compose; the database is SQLite by default or PostgreSQL.
+\item \textbf{Data integrity:} a request status can never move backwards, closed requests are locked, and a shop's public data is shown only while it is approved.
+\end{itemize}
+
+\section{Use Cases}
+The use-case diagram (Figure~\ref{fig:usecase}) shows three actors. The \emph{device owner} registers or logs in, searches repair guides and shops, submits a repair request and tracks its status. The \emph{repair shop staff} register the shop profile, confirm requests and update status and cost, and view the sustainability dashboard. The \emph{platform admin} approves or rejects shop verification and views the dashboard.
+
+% ================= CHAPTER 4 =================
+\chapter{Design and Implementation}
+\section{System Architecture}
+RepairFlow follows a three-tier architecture (Figure~\ref{fig:arch}). The React client calls a REST API under \code{/api}; the FastAPI application applies authentication, authorisation and business rules; and SQLAlchemy persists data in SQLite or PostgreSQL. Repair questions are delegated to a separate RAG service, so the language-model and vector-store dependencies are kept out of the main API.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+ box/.style={rectangle,draw,rounded corners=3pt,align=center,font=\small,minimum width=8.2cm,minimum height=1.15cm},
+ side/.style={rectangle,draw,rounded corners=3pt,align=center,font=\small,minimum width=3.6cm,minimum height=2.2cm},
+ lab/.style={font=\scriptsize}]
+\node[box,fill=blueBox](c){\textbf{Client Layer} -- React 18, React Router, Vite\\ Assistant, shops, hub, tracking, owner / shop / admin pages};
+\node[box,fill=tealBox,below=1.1cm of c](a){\textbf{Application Layer} -- FastAPI backend (port 8001)\\ auth (JWT), shops, requests, parts, assistant, admin, metrics};
+\node[box,fill=greenBox,below=1.1cm of a](d){\textbf{Data Layer} -- SQLAlchemy\\ SQLite (default) or PostgreSQL; uploaded documents on disk};
+\node[side,fill=orangeBox,right=1.3cm of a](r){\textbf{RAG Service}\\FastAPI (port 8000)\\ChromaDB + MiniLM\\Gemini answer};
+\draw[-{Stealth}] ([xshift=-1.2cm]c.south)--([xshift=-1.2cm]a.north) node[midway,left,lab]{HTTP request (JSON)};
+\draw[-{Stealth}] ([xshift=1.2cm]a.north)--([xshift=1.2cm]c.south) node[midway,right,lab]{JSON response};
+\draw[-{Stealth}] ([xshift=-1.2cm]a.south)--([xshift=-1.2cm]d.north) node[midway,left,lab]{ORM queries};
+\draw[-{Stealth}] ([xshift=1.2cm]d.north)--([xshift=1.2cm]a.south) node[midway,right,lab]{rows};
+\draw[-{Stealth}] ([yshift=0.25cm]a.east)--([yshift=0.25cm]r.west) node[midway,above,lab]{query};
+\draw[-{Stealth}] ([yshift=-0.25cm]r.west)--([yshift=-0.25cm]a.east) node[midway,below,lab]{answer};
+\end{tikzpicture}
+\caption{RepairFlow three-tier architecture}\label{fig:arch}
+\end{figure}
+
+\section{Technology Stack}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{11.8cm}@{}}
+\toprule\textbf{Concern} & \textbf{Technology}\\\midrule
+Frontend & React 18, React Router, Vite; served by nginx in the container build\\
+Backend & Python 3.11+, FastAPI, SQLAlchemy, PyJWT, Pydantic\\
+Database & SQLite by default; PostgreSQL 16 via \code{DATABASE\_URL} (used in Docker Compose)\\
+RAG service & FastAPI, ChromaDB, \code{all-MiniLM-L6-v2} embeddings, Gemini (\code{gemini-2.5-flash})\\
+Knowledge base & 129 iFixit-style laptop repair guide files in \code{code/data/raw}\\
+Testing and linting & \code{pytest}, \code{ruff}\\
+CI/CD & GitHub Actions (two workflows), Docker Compose, \code{scripts/deploy\_staging.sh}\\
+Version control & Git and GitHub\\
+\bottomrule\end{tabular}
+\caption{Technology stack}
+\end{table}
+
+\section{Data Model}
+The first six entities follow the team's ER diagram (Figure~\ref{fig:er}); the remaining tables support the features of the proposal (Table~\ref{tab:entities}). The class diagram is in Figure~\ref{fig:class}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\ttfamily\small\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{12.1cm}@{}}
+\toprule\textbf{Entity} & \textbf{Main attributes}\\\midrule
+User & name, email (unique), password hash, role (\code{owner}, \code{shop\_staff}, \code{admin}), phone\\
+Shop & name, address, city, latitude, longitude, opening hours, base price, cached rating and review count, verification status (\code{pending}, \code{approved}, \code{rejected}) and note, ``last updated'' time; one shop per staff user\\
+Device & model name, brand, reparability score and the time it was computed\\
+DocumentationGuide & source file, title, URL, device, fault category, difficulty, tools, step count, body text\\
+RepairRequest & tracking ID, owner, shop, device, fault category, description, status, estimated and final cost, created / last-updated / closed times\\
+SustainabilityLog & request (one-to-one), e-waste diverted in kg, fault category\\
+ShopService & shop, fault category, price in INR, turnaround days (unique per shop and fault)\\
+ShopDocument & shop, original and stored file name, content type, size\\
+StatusHistory & request, status, note, costs, user who made the change\\
+Review & request (one-to-one), shop, owner, rating, comment\\
+Part & shop, name, device, compatible models, fault category, price, quantity, genuine flag, source URL\\
+Notification & user, message, link, read flag\\
+QueryLog & query, found flag, RAG mode and latency, total time in ms, detected device and fault, counts of guides and shops, helpful flag, clarity rating\\
+Heartbeat & one row per minute while the API is running (used for uptime)\\
+\bottomrule\end{tabular}
+\caption{Persistent entities}\label{tab:entities}
+\end{table}
+
+\section{REST API}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.35cm}>{\ttfamily\small\raggedright\arraybackslash}p{5.9cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+\toprule\textbf{Method} & \textbf{Endpoint} & \textbf{Access} & \textbf{Purpose}\\\midrule
+POST & /api/auth/register, /login & public & Create account, obtain JWT\\
+GET & /api/auth/me & logged in & Current account\\
+POST & /api/assistant/query & public & RAG answer, device profile, shops\\
+POST & /api/assistant/feedback & public & Helpful / clarity rating for a query\\
+GET & /api/shops & public & Verified shops; filter and sort\\
+GET & /api/shops/\{id\}, /reviews & public & Shop detail and reviews\\
+POST, PUT & /api/shops, /api/shops/mine & shop staff & Register / update own shop\\
+POST & /api/shops/mine/documents & shop staff & Upload verification document\\
+GET & /api/admin/shops & admin & Verification queue\\
+POST & /api/admin/shops/\{id\}/verify & admin & Approve or reject shop\\
+GET & /api/admin/metrics, /queries & admin & Evaluation metrics, query log\\
+POST & /api/requests & owner & Submit repair request\\
+GET & /api/requests/mine, /shop & owner / shop staff & List own requests / jobs\\
+GET & /api/requests/\{id\}, /api/track/\{id\} & logged in / public & Request detail and tracking\\
+PATCH & /api/requests/\{id\}/status & shop staff & Move status, set cost\\
+POST & /api/requests/\{id\}/cancel & owner & Cancel before repair starts\\
+POST & /api/requests/\{id\}/review & owner & Review a completed repair\\
+GET & /api/parts, /sourcing-links & public & Search parts, sourcing links\\
+GET, POST, PUT, DELETE & /api/parts/mine, /mine/csv & shop staff & Manage own inventory\\
+GET & /api/guides, /api/devices & public & Documentation hub, reparability\\
+GET & /api/impact, /api/meta, /health & public & Impact totals, status definitions, health\\
+GET, POST & /api/notifications, /read, /read-all & logged in & In-app notifications\\
+\bottomrule\end{tabular}
+\caption{REST API summary}\label{tab:api}
+\end{table}
+
+\section{Key Mechanisms}
+\subsection{Assistant and RAG Pipeline}
+The RAG service ingests guide files, splits them into chunks of 800 characters with a 120-character overlap, embeds each chunk with \code{all-MiniLM-L6-v2} and stores the vectors in ChromaDB. For a query it retrieves the top four chunks and discards any whose cosine distance exceeds a calibrated threshold of 0.68, so unrelated questions return no guide instead of a wrong one. If a Gemini API key is configured, the retained chunks are placed in a prompt that tells the model to answer \emph{only} from the context and to mention safety warnings; otherwise (or if the call fails) an extractive answer showing the best guide excerpts is returned, so the service degrades gracefully. A comparison of naive RAG against hybrid search on the project corpus showed that naive retrieval is sufficient at this scale.
+
+The backend endpoint \code{POST /api/assistant/query} calls this service, detects the device named in the query by token overlap with the device catalogue, detects the fault category, attaches the device's reparability profile, selects up to five matching verified shops, and writes a \code{QueryLog} row with the server-side time-to-answer.
+
+\subsection{Reparability Score}
+Each device receives a score out of 10 from data held by the platform, and the breakdown is returned with the score:
+\begin{center}\small
+\begin{tabular}{@{}llp{9cm}@{}}\toprule
+\textbf{Component} & \textbf{Max} & \textbf{What it measures}\\\midrule
+Documentation & 4 & number of distinct fault types with a guide (5 or more earns full marks)\\
+Ease & 3 & average difficulty of the device's guides\\
+Tools & 1 & fewer specialist tools per guide is better (3 or fewer is full marks)\\
+Parts & 2 & distinct parts in stock at approved shops (3 or more is full marks)\\
+\bottomrule\end{tabular}
+\end{center}
+
+\subsection{Shop Search and Distance Ranking}
+Only shops whose verification status is \code{approved} are queried. Filters on city, fault, maximum price and minimum rating are applied in the database; for distance a cheap bounding-box pre-filter is applied first, then the exact haversine distance
+\[
+d = 2R\,\arcsin\!\sqrt{\sin^2\tfrac{\Delta\varphi}{2}+\cos\varphi_1\cos\varphi_2\sin^2\tfrac{\Delta\lambda}{2}},\qquad R=6371\ \text{km}.
+\]
+Results can be sorted by rating, distance or price.
+
+\subsection{Repair Request Lifecycle}
+The request states are defined in one place and served at \code{GET /api/meta}, as the proposal required to avoid measurement ambiguity (Figure~\ref{fig:lifecycle}). A shop may only make the moves in Table~\ref{tab:transitions}; an owner may cancel only while the repair has not started. Each change writes a \code{StatusHistory} row, refreshes ``last updated'' and sends an in-app notification. A request not updated for 48 hours is flagged stale. When a request is completed, a \code{SustainabilityLog} row records the e-waste diverted (2.0 kg per laptop by default).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[st/.style={rectangle,draw,rounded corners=2pt,fill=blueBox,font=\scriptsize,minimum width=1.9cm,minimum height=0.7cm,align=center},
+ end/.style={rectangle,draw,rounded corners=2pt,fill=greenBox,font=\scriptsize,minimum width=1.9cm,minimum height=0.7cm,align=center},
+ bad/.style={rectangle,draw,rounded corners=2pt,fill=orangeBox,font=\scriptsize,minimum width=1.9cm,minimum height=0.7cm,align=center}]
+\node[st](s){Submitted};
+\node[st,right=0.55cm of s](a){Accepted};
+\node[st,right=0.55cm of a](d){Diagnosing};
+\node[st,right=0.55cm of d](r){In repair};
+\node[st,right=0.55cm of r](p){Ready for\\pickup};
+\node[st,below=0.9cm of d](w){Awaiting\\parts};
+\node[end,below=0.9cm of p](c){Completed};
+\node[bad,above=0.9cm of a](x){Rejected};
+\node[bad,below=0.9cm of a](cn){Cancelled};
+\foreach \u/\v in {s/a,a/d,d/r,r/p,d/w,w/r,p/c,s/x}{\draw[-{Stealth}](\u)--(\v);}
+\draw[-{Stealth},dashed](a)--(cn);
+\draw[-{Stealth},dashed](d.south west)--(cn.north east);
+\end{tikzpicture}
+\caption{Repair request lifecycle (dashed: cancellation, possible from Accepted, Diagnosing and Awaiting parts; the owner may also cancel from Submitted)}\label{fig:lifecycle}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}ll@{}}\toprule\textbf{From} & \textbf{Shop may move to}\\\midrule
+Submitted & Accepted, Rejected\\
+Accepted & Diagnosing, Cancelled\\
+Diagnosing & Awaiting parts, In repair, Cancelled\\
+Awaiting parts & In repair, Cancelled\\
+In repair & Ready for pickup\\
+Ready for pickup & Completed\\
+\bottomrule\end{tabular}
+\caption{Allowed shop transitions}\label{tab:transitions}
+\end{table}
+
+\subsection{Security}
+Passwords are hashed with salted PBKDF2-HMAC-SHA256 (200\,000 iterations) and compared in constant time. Login returns an HS256-signed JWT that expires after 24 hours. Every protected endpoint resolves the user from the token and checks the role through a \code{require\_roles} dependency; shop staff can only read and edit their own shop, parts and jobs. Verification documents are limited to 5~MB. The signing secret and the seeded administrator account are read from environment variables, and the application logs a warning when the development secret is still in use.
+
+\subsection{Evaluation Metrics}
+The backend computes the proposal's metrics from logs and serves them to the administrator: median and 95th-percentile time-to-answer from \code{QueryLog.total\_ms}; retrieval relevance (share of queries returning a guide or shop) and helpful share; average clarity rating; request completion rate (completed divided by completed, cancelled, rejected and abandoned requests, where abandoned means open and not updated for 14 days); and business-hours uptime from the heartbeat table.
+
+\subsection{Front End}
+The React single-page client provides: Home; the Assistant (query box, answer with cited guides, reparability profile and recommended shops); Shop Directory and Shop Detail; New Request; the Documentation Hub and guide pages; Devices and reparability pages; the public Impact dashboard; Track by ID; owner pages (My Repairs and repair detail with cancel and review); the Shop Console (jobs, status and cost updates, parts inventory with CSV upload, profile and documents); and the Admin page (verification queue and metrics). Routes are protected by role on the client as well as on the server. All calls go through one API helper.
+
+\section{Build, CI/CD and Deployment}
+Two GitHub Actions workflows run on every push and pull request to \code{main}: the RAG workflow lints with \code{ruff} and runs \code{pytest}; the web-app workflow lints and tests the backend, builds the frontend, and then builds the Docker images. \code{docker-compose.yml} starts PostgreSQL 16, the backend and an nginx-served frontend (port 8080); the RAG service is an optional profile because it usually runs where the vector store lives. \code{scripts/deploy\_staging.sh} builds, starts and seeds the system with one command. The deployment view is given in Figure~\ref{fig:deploy}.
+
+% ================= CHAPTER 5 =================
+\chapter{UML Diagrams, Gantt Chart and Test Cases}
+This chapter collects all modelling and planning artefacts of the project: the UML diagrams (use case, class, sequence, collaboration, activity, deployment), the entity--relationship diagram, the data-flow diagrams (levels 0, 1 and 2), the Gantt chart and the test cases.
+
+\section{UML and Analysis Diagrams}
+\begin{figure}[H]\centering
+\includegraphics[height=0.78\textheight,keepaspectratio]{usecase.pdf}
+\caption{Use case diagram}\label{fig:usecase}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\makebox[\linewidth]{\includegraphics[width=1.1\linewidth]{class.pdf}}
+\caption{Class diagram}\label{fig:class}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\makebox[\linewidth]{\includegraphics[width=1.1\linewidth]{sequence.pdf}}
+\caption{Sequence diagram: end-to-end repair workflow}\label{fig:sequence}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\makebox[\linewidth]{\includegraphics[width=1.1\linewidth]{collab.pdf}}
+\caption{Collaboration diagram: the same 21 interactions as numbered messages}\label{fig:collab}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{activity.pdf}
+\caption{Activity diagram: end-to-end repair workflow across device owner, system and shop staff}\label{fig:activity}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{deploy.pdf}
+\caption{Deployment diagram}\label{fig:deploy}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\makebox[\linewidth]{\includegraphics[width=1.1\linewidth]{er.pdf}}
+\caption{Entity--relationship diagram}\label{fig:er}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,page=1]{dfd.pdf}
+\caption{Data flow diagram, level 0 (context diagram)}\label{fig:dfd0}
+\end{figure}
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,page=2]{dfd.pdf}
+\caption{Data flow diagram, level 1}\label{fig:dfd1}
+\end{figure}
+\clearpage
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,page=3]{dfd.pdf}
+\caption{Data flow diagram, level 2 (create request, confirm and update, close and log)}\label{fig:dfd2}
+\end{figure}
+\clearpage
+
+\section{Gantt Chart}
+The project ran from 3 August 2026 to the final delivery on 29 November 2026 in six phases: (1) proposal and planning, (2) system design and diagrams, (3) coding and RAG modules, (4) mid-semester evaluation and next-phase planning, (5) UML modelling and test cases, and (6) full-stack implementation and final testing. Figure~\ref{fig:gantt} shows the schedule and the member responsible for each task.
+
+\begin{figure}[H]\centering
+\makebox[\linewidth]{\includegraphics[width=1.1\linewidth]{gantt.pdf}}
+\caption{Project Gantt chart}\label{fig:gantt}
+\end{figure}
+\clearpage
+
+\section{Team Contributions}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{12cm}@{}}\toprule
+\textbf{Member} & \textbf{Main responsibilities}\\\midrule
+Punya Chhabra (1024030684) & RAG module: ingestion, chunking and embedding, ChromaDB retrieval, iFixit corpus scaling, retrieval calibration, RAG API, Gemini answer generation, RAG evaluation; GitHub Actions CI for the RAG and backend services; backend development and integration; Dockerisation, system optimisation and staging CD scripts; GitHub Pages documentation.\\[3pt]
+Arnav Gupta (1024030780) & Pitch deck and proposal drafting; data-flow diagrams and ER diagram; Gantt chart; click-through prototype; redrawing of use case, ER, activity and DFD diagrams; prototype test cases; backend (accounts and roles, search, shop verification, requests, impact) and frontend pages; final testing.\\[3pt]
+Kaushik Jindal (1024030431) & Proposal drafting; use case, data-flow and activity diagrams; Gantt chart; UML class, sequence, collaboration and deployment diagrams; prototype and mid-semester report (introduction, architecture, stack); frontend pages (Search \& Guide, Shop Directory, My Repairs, Shop Console, Impact Dashboard); final testing, Gantt update, final report and presentation.\\
+\bottomrule\end{tabular}
+\caption{Division of work (from the individual weekly journals)}
+\end{table}
+
+\section{Test Cases}
+\textbf{Formal Verification \& Validation Test Suite (15 Test Cases)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{12.3cm}@{}}\toprule
+Project name & RepairFlow: Right-to-Repair Assistant \& Reparability Portal\\
+Class / roll no. & UCS503P / 1024030431, 1024030684, 1024030780\\
+App version & v1.0 (branch \code{full-stack-backend-frontend}, commit \code{4414c05})\\
+Environment & Python 3.13, FastAPI TestClient, SQLite (fresh DB with demo seed data)\\
+Execution date & 29 November 2026\\
+Execution status & 15 Passed / 0 Failed (100\%)\\
+\bottomrule\end{tabular}
+\caption{Test execution summary}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}llllll@{}}\toprule
+\textbf{ID} & \textbf{Module} & \textbf{Type} & \textbf{Priority} & \textbf{Status} & \textbf{Evidence}\\\midrule
+RF-AUTH-001 & Accounts \& Login & Positive & High & Pass & EVID-AUTH-001 \\
+RF-AUTH-002 & Accounts \& Login & Boundary & Medium & Pass & EVID-AUTH-002 \\
+RF-AUTH-003 & Accounts \& Login & Negative & High & Pass & EVID-AUTH-003 \\
+RF-SEARCH-001 & Search \& Guides & Positive & High & Pass & EVID-SEARCH-001 \\
+RF-SEARCH-002 & Search \& Guides & Negative & Medium & Pass & EVID-SEARCH-002 \\
+RF-SEARCH-003 & Search \& Guides & Boundary & High & Pass & EVID-SEARCH-003 \\
+RF-SHOP-001 & Shop Directory & Positive & Medium & Pass & EVID-SHOP-001 \\
+RF-SHOP-002 & Shop Directory & Positive & High & Pass & EVID-SHOP-002 \\
+RF-ADMIN-001 & Admin Verification & Positive & High & Pass & EVID-ADMIN-001 \\
+RF-ADMIN-002 & Admin Verification & Security & Critical & Pass & EVID-ADMIN-002 \\
+RF-REQ-001 & Repair Requests & Positive & High & Pass & EVID-REQ-001 \\
+RF-REQ-002 & Repair Requests & Negative & High & Pass & EVID-REQ-002 \\
+RF-REQ-003 & Repair Requests & Boundary & Medium & Pass & EVID-REQ-003 \\
+RF-REQ-004 & Repair Requests & Positive & High & Pass & EVID-REQ-004 \\
+RF-SEC-001 & Security & Security & Critical & Pass & EVID-SEC-001 \\
+\bottomrule\end{tabular}
+\caption{Summary of the 15 test cases}
+\end{table}
+
+The detailed test cases follow. Besides these manual API-level cases, the repository contains automated \code{pytest} suites (31 backend and 5 RAG test functions) that run in CI.
+
+\small
+\begin{tcbox}{RF-AUTH-001}{Accounts \& Login}{Positive, Priority: High}
+Scenario / objective & Register a new device-owner account and use the issued token \\ \hline
+Preconditions & API running with demo-seeded SQLite DB; email riya@example.com not yet registered. \\ \hline
+Test data & name: Riya Sharma email: riya@example.com password: Repair@2026 \\ \hline
+Test steps & 1. POST /api/auth/register with the data.\newline 2. Check status code, role and token in the response.\newline 3. Call GET /api/auth/me with the returned token. \\ \hline
+Expected result & HTTP 201; new user has role 'owner'; a signed token is returned and is accepted by /api/auth/me. \\ \hline
+Actual result & HTTP 201; account created with role 'owner' and a signed token; GET /api/auth/me with that token returned HTTP 200 for riya@example.com. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-AUTH-001 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-AUTH-002}{Accounts \& Login}{Boundary, Priority: Medium}
+Scenario / objective & Reject registration with a duplicate email or a short password \\ \hline
+Preconditions & Demo owner owner@repairflow.test already exists. \\ \hline
+Test data & Email: owner@repairflow.test Password (valid): Repair@2026 Second case: password 'abc1234' (7 characters) \\ \hline
+Test steps & 1. POST /api/auth/register with the existing email.\newline 2. POST /api/auth/register with a 7-character password.\newline 3. Compare status codes and messages. \\ \hline
+Expected result & Duplicate email gives HTTP 409; 7- character password gives HTTP 422 (minimum is 8); no account is created. \\ \hline
+Actual result & Existing email rejected with HTTP 409 "An account with this email already exists."; 7-character password rejected with HTTP 422 "Password must be at least 8 characters."; no account created. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-AUTH-002 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-AUTH-003}{Accounts \& Login}{Negative, Priority: High}
+Scenario / objective & Reject login with a wrong password \\ \hline
+Preconditions & Demo owner account exists. \\ \hline
+Test data & email: owner@repairflow.test password: WrongPass1 \\ \hline
+Test steps & 1. POST /api/auth/login with the wrong password.\newline 2. Inspect status code and body. \\ \hline
+Expected result & HTTP 401 'Wrong email or password.'; no token and no user data in the response. \\ \hline
+Actual result & HTTP 401 "Wrong email or password."; no token issued, no user data returned. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-AUTH-003 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SEARCH-001}{Search \& Guides}{Positive, Priority: High}
+Scenario / objective & Find the reparability profile, repair guide and best shops for a described fault \\ \hline
+Preconditions & Device profiles, guides and 6 verified shops are seeded. \\ \hline
+Test data & Query: cracked phone screen \\ \hline
+Test steps & 1. POST /api/search with the query.\newline 2. Check matched device and reparability score.\newline 3. Check the curated guide in the response.\newline 4. Check the list of recommended shops. \\ \hline
+Expected result & HTTP 200; phone profile with reparability score 8/10 and parts availability; front- panel guide; 3 verified shops, phone specialists first. \\ \hline
+Actual result & HTTP 200 in 5ms; device 'Phone — cracked display' with reparability 8/10, parts 'High — aftermarket \& OEM panels in stock'; guide "Front panel replacement — capacitive digitizer models" returned; top shops: Patiala Repair Collective, Circuit \& Sole Repairs, Kaithal Fix-It Bench. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SEARCH-001 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SEARCH-002}{Search \& Guides}{Negative, Priority: Medium}
+Scenario / objective & Reject an empty or blank search \\ \hline
+Preconditions & API running. \\ \hline
+Test data & Query: ' ' (spaces only) \\ \hline
+Test steps & 1. POST /api/search with a blank query.\newline 2. Inspect status code and message. \\ \hline
+Expected result & HTTP 422 'Describe the device or fault first.'; no search is recorded. \\ \hline
+Actual result & HTTP 422 "Describe the device or fault first."; nothing logged in search history. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SEARCH-002 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SEARCH-003}{Search \& Guides}{Boundary, Priority: High}
+Scenario / objective & Show no guide when the query matches nothing in the knowledge base \\ \hline
+Preconditions & Retrieval threshold (min score 0.2) active; guide corpus covers laptops and 4 device profiles. \\ \hline
+Test data & Query: quantum toaster flux capacitor \\ \hline
+Test steps & 1. POST /api/search with the unrelated query.\newline 2. Check found, guide and answer fields.\newline 3. Check that shops are still returned. \\ \hline
+Expected result & HTTP 200 with found=false, guide=null, answer=null; verified shops still offered; no unrelated guide is shown. \\ \hline
+Actual result & HTTP 200 with found=false, guide=null, answer=null (no irrelevant guide shown); 3 verified shops still offered. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SEARCH-003 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SHOP-001}{Shop Directory}{Positive, Priority: Medium}
+Scenario / objective & List only verified shops sorted by distance; reject an invalid sort \\ \hline
+Preconditions & 6 verified shops and 1 pending shop seeded. \\ \hline
+Test data & GET /api/shops?sort=distance GET /api/shops?sort=cheapest \\ \hline
+Test steps & 1. GET /api/shops?sort=distance.\newline 2. Check order of distance\_km and verification status.\newline 3. GET /api/shops?sort=cheapest. \\ \hline
+Expected result & Only verified shops, nearest first (pending shop not listed); invalid sort value gives HTTP 422. \\ \hline
+Actual result & HTTP 200; 6 verified shops ordered by distance (0.6 km to 4.0 km); pending shop 'Sector 17 Mobile Hub' not listed; invalid sort value returned HTTP 422. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SHOP-001 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SHOP-002}{Shop Directory}{Positive, Priority: High}
+Scenario / objective & Register a repair shop with documents; it stays pending until approved \\ \hline
+Preconditions & API running; email manoj@hisarclinic.test unused. \\ \hline
+Test data & Shop: Hisar Gadget Clinic Specialties: Phones, Laptops Documents: GST certificate, Shop licence Second case: documents = [] \\ \hline
+Test steps & 1. POST /api/shops/register with documents.\newline 2. GET /api/shops and look for the shop.\newline 3. POST /api/shops/register again with no documents. \\ \hline
+Expected result & HTTP 201 with status 'pending'; shop is not in the public directory; submission without documents is rejected (HTTP 422). \\ \hline
+Actual result & HTTP 201; shop saved with status 'pending' and not visible in the public directory; submission with no documents rejected with HTTP 422 "Submit at least one verification document.". \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SHOP-002 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-ADMIN-001}{Admin Verification}{Positive, Priority: High}
+Scenario / objective & Admin approves a pending shop and it appears in the directory \\ \hline
+Preconditions & Shop from RF-SHOP-002 is pending; admin@repairflow.test exists. \\ \hline
+Test data & Admin login: admin@repairflow.test / Demo@1234 \\ \hline
+Test steps & 1. Log in as admin.\newline 2. GET /api/admin/shops?status=pending.\newline 3. POST /api/admin/shops/\{id\}/approve.\newline 4. GET /api/shops. \\ \hline
+Expected result & Pending queue lists the shop with its documents; approve returns status 'verified'; shop now appears among verified shops. \\ \hline
+Actual result & Admin queue listed the pending shop with its documents; approve returned HTTP 200 with status 'verified'; shop now appears in the directory (7 verified shops). \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-ADMIN-001 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-ADMIN-002}{Admin Verification}{Security, Priority: Critical}
+Scenario / objective & Block non-admin accounts from the verification endpoints \\ \hline
+Preconditions & Demo owner and shop-staff accounts exist. \\ \hline
+Test data & Owner token on GET /api/admin/shops Shop-staff token on POST /api/admin/shops/1/reject \\ \hline
+Test steps & 1. Log in as owner and call the admin queue.\newline 2. Log in as shop staff and call reject.\newline 3. Compare status codes. \\ \hline
+Expected result & Both calls return HTTP 403; shop verification status is not changed. \\ \hline
+Actual result & Owner token on admin queue: HTTP 403 "Your account cannot do this."; shop-staff token on reject: HTTP 403; shop verification status unchanged. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-ADMIN-002 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-REQ-001}{Repair Requests}{Positive, Priority: High}
+Scenario / objective & Device owner submits a repair request to a verified shop \\ \hline
+Preconditions & Owner logged in; shop 1 (Circuit \& Sole Repairs) is verified. \\ \hline
+Test data & shop\_id: 1 device\_id: 1 fault: Phone screen cracked, touch works Other cases: blank fault; shop-staff token \\ \hline
+Test steps & 1. POST /api/requests as owner.\newline 2. POST /api/requests with a blank fault.\newline 3. POST /api/requests with a shop-staff token. \\ \hline
+Expected result & HTTP 201, status 'Submitted' and a tracking code (R-xxxx); blank fault gives HTTP 422; shop staff gets HTTP 403. \\ \hline
+Actual result & HTTP 201; request R-1043 created with status 'Submitted' for shop 'Circuit \& Sole Repairs'; empty fault rejected (HTTP 422); shop-staff account blocked from creating a request (HTTP 403). \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-REQ-001 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-REQ-002}{Repair Requests}{Negative, Priority: High}
+Scenario / objective & Shop moves a request forward; status cannot go back; other shops cannot edit \\ \hline
+Preconditions & Request from RF-REQ-001 is 'Submitted'; shop staff of shop 1 and of Kaithal Fix-It Bench exist. \\ \hline
+Test data & status: Confirmed, then Submitted Second shop's token: status In progress \\ \hline
+Test steps & 1. PATCH request to 'Confirmed' as the owning shop.\newline 2. PATCH it back to 'Submitted'.\newline 3. PATCH it as a different shop's staff. \\ \hline
+Expected result & 'Confirmed' accepted (HTTP 200); moving back gives HTTP 409; another shop's staff gets HTTP 403. \\ \hline
+Actual result & Owning shop moved the request to 'Confirmed' (HTTP 200); moving back to 'Submitted' rejected with HTTP 409 "Status cannot move backwards."; a different shop's staff got HTTP 403. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-REQ-002 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-REQ-003}{Repair Requests}{Boundary, Priority: Medium}
+Scenario / objective & Flag a request as stale when it has not been updated for more than 48 hours \\ \hline
+Preconditions & Demo requests R-1042 (3 h), R- 1038 (52 h, Ready), R-1029 (closed) exist; STALE\_AFTER\_HOURS = 48. \\ \hline
+Test data & Owner login: owner@repairflow.test \\ \hline
+Test steps & 1. Log in as owner.\newline 2. GET /api/requests.\newline 3. Read the stale flag and hours\_since\_update of each request. \\ \hline
+Expected result & R-1038 has stale = true; R-1042 and the closed R-1029 have stale = false. \\ \hline
+Actual result & HTTP 200; R-1038 ('Ready', 52.0 h since update) flagged stale=true; R-1042 (3.0 h) and closed R- 1029 flagged stale=false. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-REQ-003 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-REQ-004}{Repair Requests}{Positive, Priority: High}
+Scenario / objective & Closing a request logs e-waste diverted and locks the request \\ \hline
+Preconditions & R-1038 is 'Ready'; Kaithal shop staff logged in. \\ \hline
+Test data & status: Closed cost: 950 Then: status Ready on the closed request \\ \hline
+Test steps & 1. GET /api/impact and note totals.\newline 2. PATCH request 38 to 'Closed' with cost 950.\newline 3. GET /api/impact again.\newline 4. PATCH the closed request to 'Ready'. \\ \hline
+Expected result & Closed (HTTP 200); repairs\_completed +1 and e-waste diverted +1.8 kg; any further update gives HTTP 409. \\ \hline
+Actual result & R-1038 closed (HTTP 200); repairs\_completed 64 $\rightarrow$ 65, e-waste diverted 115.2 kg $\rightarrow$ 117.0 kg (+1.8 kg); further update on closed request rejected with HTTP 409. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-REQ-004 \\ \hline
+\end{tcbox}
+
+\begin{tcbox}{RF-SEC-001}{Security}{Security, Priority: Critical}
+Scenario / objective & Reject missing, forged and tampered tokens \\ \hline
+Preconditions & API running; request data exists. \\ \hline
+Test data & No Authorization header Forged token '1.9999999999.deadbeef' Valid token with altered signature \\ \hline
+Test steps & 1. GET /api/requests without a token.\newline 2. GET /api/requests with the forged token.\newline 3. GET /api/auth/me with a tampered signature. \\ \hline
+Expected result & All three calls return HTTP 401; no request or user data is returned. \\ \hline
+Actual result & No token: HTTP 401 "Please sign in."; forged token: HTTP 401; valid token with altered signature: HTTP 401; no request data returned in any case. \\ \hline
+Status & Pass \\ \hline
+Evidence / defect ID & EVID-SEC-001 \\ \hline
+\end{tcbox}
+
+\normalsize
+
+% ================= CHAPTER 6 =================
+\chapter{Results and Evaluation}
+\section{Objectives Against Delivery}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{9.6cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}\toprule
+\textbf{Objective} & \textbf{Delivered in the system} & \textbf{Status}\\\midrule
+Repair assistant & RAG service with cited guides, distance threshold, Gemini answer with extractive fallback & Delivered\\
+Reparability score & 0--10 score with documentation, ease, tools and parts breakdown & Delivered\\
+Verified shop directory & Document upload, admin approval, approved-only visibility; filter and sort by rating, distance, price & Delivered\\
+End-to-end tracking & Tracking ID, nine defined states, status history, stale flag, cancel, review & Delivered\\
+Parts and documentation hub & Guides, device pages, parts search, sourcing links, inventory with CSV upload & Delivered\\
+Sustainability dashboard & Completed repairs and e-waste avoided & Delivered\\
+Role-based access & Owner, shop staff and admin roles enforced server-side with ownership checks & Delivered\\
+Metrics and CI/CD & Metrics endpoints, two CI workflows, Docker Compose, one-command staging deploy & Delivered\\
+Pilot with real users and shops & Proposed (10--20 users, 3--5 shops) & Not done\\
+SMS / e-mail notifications & Proposed as optional & Future work\\
+\bottomrule\end{tabular}
+\caption{Objectives against delivered functionality}
+\end{table}
+
+\section{Evaluation Metrics}
+The proposal defined time-to-answer as the primary metric. Table~\ref{tab:metrics} lists each metric with its target and what was actually established. The backend computes every metric from logs, but because no pilot was run the pilot-based values are targets, not results.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{7.7cm}@{}}\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Established}\\\midrule
+Median time-to-answer of an assistant query & $\le 3$ s & Not measured on a pilot; endpoint ready. A single test search (RF-SEARCH-001) completed in 5 ms\\
+Search and directory show only verified shops & 100\% & Confirmed by RF-SHOP-001 and RF-SHOP-002\\
+Retrieval relevance, user clarity (1--5) & -- & Computed by \code{/api/admin/metrics}; no real-user data\\
+Request completion rate & -- & Computed from request logs; demo data only\\
+Uptime in business hours & $\ge 99\%$ & Heartbeat implemented; no long-running deployment measured\\
+Manual test cases passed & 15 of 15 & 15 of 15 passed\\
+\bottomrule\end{tabular}
+\caption{Evaluation metrics}\label{tab:metrics}
+\end{table}
+
+\section{Analysis}
+The delivered system covers the complete owner journey, from describing a fault to tracking and reviewing a repair, and the complete shop journey, from registration and verification to job and inventory handling. Design choices that proved useful were: (i) filtering every public query on the approved verification status, which makes it impossible for an unverified shop to appear; (ii) defining all request states and legal transitions in one module, which keeps the API, tests and metrics consistent; (iii) a calibrated retrieval-distance threshold plus an extractive fallback, so the assistant refuses to show unrelated guides and still works without an API key; and (iv) separating the RAG service from the backend so that heavy model dependencies do not affect the API's tests or deployment.
+
+\section{Limitations}
+\begin{itemize}
+\item Guide coverage is limited to the small set of laptop guides in the knowledge base.
+\item Shops, users and repairs are simulated; no pilot with real users or shops was run, so the evaluation targets are unmeasured.
+\item Notifications are in-app only, with no SMS or e-mail.
+\item Distance-based shop search depends on the coordinates stored for each shop.
+\item The generated answer needs a Gemini API key; without one the service returns guide excerpts.
+\item The 15 recorded test cases were executed manually against the API; the automated suites are smaller.
+\item The default secret key and seeded administrator password must be replaced through environment variables before any public deployment.
+\end{itemize}
+
+% ================= CHAPTER 7 =================
+\chapter{Conclusion and Future Work}
+\section{Summary}
+RepairFlow gives owners grounded repair guidance, a transparent reparability score and a list of verified nearby shops, and lets them track a repair from submission to pickup. Trust is established through document upload and administrator approval, and each role is restricted to its own operations by the server. The project followed the phased plan in the Gantt chart and produced a working three-tier system, a RAG service, a CI/CD pipeline and the full set of UML and planning artefacts.
+
+\section{Future Work}
+\begin{itemize}
+\item Run the planned pilot with real users and shops and record the time-to-answer, relevance, clarity and uptime metrics.
+\item Grow the guide corpus beyond laptops and add hybrid retrieval if the corpus outgrows naive RAG.
+\item SMS and e-mail notifications, and genuine-part sourcing integrations.
+\item Pagination and database indexes tuned for larger shop and request volumes.
+\item Managed deployment with a hosted vector store and a shared session or token-revocation strategy.
+\item Automated end-to-end browser tests added to the CI pipeline.
+\end{itemize}
+
+% ================= APPENDIX =================
+\appendix
+\chapter{Running the Project}
+\begin{enumerate}
+\item \textbf{RAG service:} from \code{code}, create a virtual environment, run \code{pip install -r requirements.txt} (plus \code{chromadb}, \code{sentence-transformers}, \code{google-genai}), optionally put \code{GEMINI\_API\_KEY} in \code{code/.env}, then \code{uvicorn rag.api:app --port 8000}.
+\item \textbf{Backend:} from \code{code/backend}, \code{pip install -r requirements.txt}, \code{python -m app.seed} to load demo data, then \code{uvicorn app.main:app --port 8001}. API documentation is at \code{http://localhost:8001/docs}.
+\item \textbf{Frontend:} from \code{code/web}, \code{npm install} and \code{npm run dev}; open \code{http://localhost:5173}.
+\item \textbf{All in containers:} \code{docker compose up -d --build} and open \code{http://localhost:8080}; \code{./scripts/deploy\_staging.sh} also seeds demo data.
+\item \textbf{Tests:} \code{ruff check app tests} and \code{pytest -v} in \code{code/backend}; \code{ruff check rag tests} and \code{pytest tests -v} in \code{code}; \code{npm run build} in \code{code/web}.
+\item Set \code{SECRET\_KEY}, \code{ADMIN\_EMAIL} and \code{ADMIN\_PASSWORD} before any public deployment.
+\end{enumerate}
+
+% ================= BIBLIOGRAPHY =================
+\chapter*{Bibliography}
+\addcontentsline{toc}{chapter}{Bibliography}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.2em]
+\item C.~P. Bald\'e et al., \emph{The Global E-waste Monitor 2024}, UNITAR and ITU, 2024.
+\item P.~Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2020.
+\item N.~Reimers and I.~Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{Proc. EMNLP-IJCNLP}, 2019.
+\item Chroma -- the open-source embedding database. \url{https://www.trychroma.com/}
+\item iFixit -- the free repair manual. \url{https://www.ifixit.com/}
+\item M.~Jones, J.~Bradley and N.~Sakimura, ``JSON Web Token (JWT),'' RFC 7519, IETF, 2015.
+\item K.~Moriarty, B.~Kaliski and A.~Rusch, ``PKCS \#5: Password-Based Cryptography Specification Version 2.1,'' RFC 8018, IETF, 2017.
+\item FastAPI documentation. \url{https://fastapi.tiangolo.com/}
+\end{enumerate}
+
+\end{document}
