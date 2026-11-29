@@ -55,7 +55,6 @@
 
 ## Week 15 & Week 16 (Nov 8 - Nov 21): Backend Development & Integration
 - Developed core backend endpoints, request handling, and service logic to connect the API layer with the frontend portal and rag.
-- Implemented error handling, input validation, and structured response formatting across backend routes.
 
 ## Week 17 (Nov 22 - Nov 29): System Optimization, Dockerization & Staging CD Scripts
 - Optimized system performance, reducing query latency and streamlining resource usage across the backend and retrieval pipeline.
