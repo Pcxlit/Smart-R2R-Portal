@@ -1,6 +1,4 @@
 import os
-
-
 from rag.config import MAX_DISTANCE
 
 
