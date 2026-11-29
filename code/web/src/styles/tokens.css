@@ -1,0 +1,78 @@
+/* Smart R2R design tokens
+   Same palette and type as the project site (docs/style.css): black + lime.
+   Every colour, size and radius used in the app comes from here. */
+
+:root {
+  /* Surfaces, darkest to lightest */
+  --black: #0A0C09;
+  --black-soft: #0F110C;
+  --panel: #14170F;
+  --panel-raised: #191C13;
+  --panel-hover: #1F2318;
+
+  /* Accent */
+  --lime: #C6F135;
+  --lime-hover: #D6FF5C;
+  --lime-dim: #8FA83A;
+  --lime-deep: #5C7024;
+  --lime-wash: rgba(198, 241, 53, 0.06);
+  --lime-glow: rgba(198, 241, 53, 0.18);
+
+  /* Text */
+  --paper: #EDEFE4;
+  --ink-soft: #9BA391;
+  --ink-faint: #6E7566;
+
+  /* Lines */
+  --line: rgba(198, 241, 53, 0.14);
+  --line-soft: rgba(237, 239, 228, 0.09);
+  --line-strong: rgba(237, 239, 228, 0.18);
+
+  /* Status */
+  --amber: #E3A73E;
+  --amber-wash: rgba(227, 167, 62, 0.1);
+  --rust: #C97A4A;
+  --rust-wash: rgba(201, 122, 74, 0.12);
+  --danger: #E0634A;
+  --danger-wash: rgba(224, 99, 74, 0.1);
+
+  /* Type */
+  --font-head: 'Poppins', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --text-xs: 0.72rem;
+  --text-sm: 0.84rem;
+  --text-md: 0.94rem;
+  --text-lg: 1.08rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.8rem;
+  --text-hero: clamp(2.1rem, 4vw, 3rem);
+
+  /* Space (4px grid) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --s16: 64px;
+
+  --radius: 8px;
+  --cut: 0px;
+  --gutter: 64px;
+  --max: 1240px;
+  --topbar-h: 68px;
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+@media (max-width: 900px) {
+  :root { --gutter: 24px; }
+}
+@media (max-width: 480px) {
+  :root { --gutter: 16px; }
+}

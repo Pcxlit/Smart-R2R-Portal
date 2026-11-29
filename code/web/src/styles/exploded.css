@@ -1,0 +1,79 @@
+/* Interactive exploded laptop (components/ExplodedLaptop.jsx) */
+
+.xp { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s6); align-items: start; }
+@media (max-width: 1000px) { .xp { grid-template-columns: minmax(0, 1fr); } }
+
+.xp-stage {
+  background: var(--black-soft);
+  border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 14px 16px 18px;
+  position: relative; overflow: hidden;
+}
+
+.xp-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.xp-svg { width: 100%; height: auto; display: block; margin: 6px 0 10px; overflow: visible; }
+
+/* Layers move as a whole; transition gives the explode/assemble motion. */
+.xp-layer { transition: transform .75s var(--ease); transform-box: view-box; }
+.xp-svg.has-focus .xp-layer { opacity: .38; transition: transform .75s var(--ease), opacity .25s ease; }
+.xp-svg.has-focus .xp-layer.is-focus { opacity: 1; }
+
+/* Plate faces */
+.xp-top { fill: var(--panel); stroke: rgba(198, 241, 53, 0.32); stroke-width: 1.2; transition: fill .2s, stroke .2s; }
+.xp-side { fill: #0B0D09; stroke: rgba(198, 241, 53, 0.22); stroke-width: 1; }
+.xp-side-dark { fill: #070806; }
+.xp-chip { fill: var(--panel-raised); stroke: rgba(198, 241, 53, 0.35); stroke-width: 1; transition: fill .2s, stroke .2s; }
+.xp-key { fill: #10130D; stroke: rgba(237, 239, 228, 0.12); stroke-width: .7; pointer-events: none; }
+.xp-detail { fill: none; stroke: rgba(198, 241, 53, 0.2); stroke-width: 1; pointer-events: none; }
+.xp-trace { fill: none; stroke: rgba(198, 241, 53, 0.25); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.xp-accent { fill: rgba(198, 241, 53, 0.35); pointer-events: none; }
+.xp-screw { fill: #0A0C09; stroke: rgba(198, 241, 53, 0.4); stroke-width: 1; pointer-events: none; }
+.xp-screen { fill: #0D100A; stroke: rgba(237, 239, 228, 0.1); pointer-events: none; }
+.xp-scan { fill: var(--lime); opacity: .7; animation: xpScan 3.2s ease-in-out infinite; pointer-events: none; }
+@keyframes xpScan {
+  0% { transform: translate(0, 0); opacity: .2; }
+  50% { transform: translate(98px, -57px); opacity: .85; }
+  100% { transform: translate(0, 0); opacity: .2; }
+}
+.xp-fan { animation: none; }
+
+/* Interactive parts */
+.xp-part { cursor: pointer; outline: none; }
+.xp-part.is-hovered .xp-top, .xp-part.is-hovered .xp-chip,
+.xp-part:focus-visible .xp-top, .xp-part:focus-visible .xp-chip {
+  fill: rgba(198, 241, 53, 0.14); stroke: var(--lime); stroke-width: 1.6;
+}
+.xp-part.is-selected .xp-top, .xp-part.is-selected .xp-chip {
+  fill: rgba(198, 241, 53, 0.3); stroke: var(--lime); stroke-width: 2;
+}
+.xp-part.is-selected .xp-side { stroke: var(--lime); }
+
+/* Leader-line labels: hidden when assembled */
+.xp-label { opacity: 0; transition: opacity .35s ease .2s; pointer-events: none; }
+.xp-svg.is-exploded .xp-label { opacity: 1; }
+.xp-svg:not(.is-exploded) .xp-label { transition-delay: 0s; }
+.xp-label line { stroke: var(--ink-faint); stroke-width: 1; }
+.xp-label circle { fill: var(--ink-faint); }
+.xp-label text { font-family: var(--font-body); font-size: 13px; fill: var(--ink-soft); }
+.xp-layer.is-focus .xp-label text { fill: var(--lime); }
+
+.xp-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.xp-legend .chip { padding: 5px 10px; font-size: 0.74rem; }
+
+/* Side panel */
+.xp-panel { position: sticky; top: calc(var(--topbar-h) + 16px); }
+@media (max-width: 1000px) { .xp-panel { position: static; } }
+.xp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
+.xp-stats > div { background: var(--black-soft); border: 1px solid var(--line-soft); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.xp-stats strong { font-family: var(--font-head); font-size: 1.15rem; font-weight: 600; color: var(--lime); line-height: 1.2; }
+.xp-stats span { font-size: 0.72rem; color: var(--ink-faint); }
+.xp-guide {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px;
+  background: var(--panel-raised); border: 1px solid var(--line-soft); border-radius: var(--radius);
+  font-size: 0.8rem; color: var(--ink-soft); transition: .15s;
+}
+.xp-guide:hover { border-color: var(--lime-deep); color: var(--paper); }
+.xp-guide span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .xp-label text { font-size: 15px; }
+}
